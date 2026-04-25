@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X-RAY Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════ */
+:root {
+  --blue: #0A84FF;
+  --green: #30D158;
+  --red:   #FF453A;
+  --bg:    #000000;
+  --glass: rgba(28,28,30,0.80);
+  --glass-border: rgba(255,255,255,0.09);
+  --glass-hover:  rgba(10,132,255,0.30);
+  --text:  #FFFFFF;
+  --muted: rgba(255,255,255,0.40);
+  --shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+[data-theme="light"] {
+  --bg:    #F2F2F7;
+  --glass: rgba(255,255,255,0.78);
+  --glass-border: rgba(0,0,0,0.07);
+  --glass-hover:  rgba(10,132,255,0.25);
+  --text:  #000000;
+  --muted: rgba(0,0,0,0.38);
+  --shadow: 0 20px 60px rgba(0,0,0,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -5%, rgba(10,132,255,0.28), transparent),
+    radial-gradient(ellipse 40% 30% at 85% 85%, rgba(48,209,88,0.07), transparent);
+  color:var(--text);
+  font-family:'IBM Plex Sans Arabic',sans-serif;
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center;
+  padding:14px 14px 90px;
+  transition:background .4s,color .4s;
+}
+
+/* ═══════════════════════════════════════
+GLASS UTILITY
+═══════════════════════════════════════ */
+.glass{
+background:var(–glass);
+backdrop-filter:blur(32px) saturate(200%);
+-webkit-backdrop-filter:blur(32px) saturate(200%);
+border:1px solid var(–glass-border);
+border-radius:22px;
+box-shadow:var(–shadow);
+}
+
+/* ═══════════════════════════════════════
+HEADER
+═══════════════════════════════════════ */
+.header{
+width:min(500px,100%);
+padding:13px 18px;
+display:flex; justify-content:space-between; align-items:center;
+margin-bottom:16px;
+}
+.logo{
+font-family:‘Space Mono’,monospace;
+font-size:.88rem; font-weight:700;
+letter-spacing:2px; color:var(–blue);
+}
+.logo b{color:var(–text);}
+.toggle-row{display:flex;align-items:center;gap:8px;}
+.toggle-lbl{font-size:.62rem;font-weight:700;color:var(–muted);letter-spacing:1px;}
+.ios-sw{
+width:51px;height:29px;background:#3a3a3c;
+border-radius:15px;position:relative;cursor:pointer;transition:background .3s;
+}
+[data-theme=“light”] .ios-sw{background:#e5e5ea;}
+.ios-sw::after{
+content:’’;position:absolute;top:3px;left:3px;
+width:23px;height:23px;background:#fff;border-radius:50%;
+transition:transform .3s cubic-bezier(.4,0,.2,1);
+box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+[data-theme=“light”] .ios-sw::after{transform:translateX(22px);}
+
+/* ═══════════════════════════════════════
+BAYATI ICON (Face ID style)
+═══════════════════════════════════════ */
+.bayati-icon{
+width:min(500px,100%);
+padding:18px 20px;
+margin-bottom:14px;
+display:flex; align-items:center; gap:16px;
+cursor:default;
+}
+.faceid-wrap{
+position:relative; width:58px; height:58px; flex-shrink:0;
+}
+/* Corner brackets – Face ID aesthetic */
+.faceid-wrap::before,.faceid-wrap::after,
+.faceid-inner::before,.faceid-inner::after{
+content:’’; position:absolute;
+width:14px; height:14px;
+border-color:var(–blue);
+border-style:solid;
+}
+.faceid-wrap::before{ top:0;right:0; border-width:2.5px 2.5px 0 0; border-radius:0 5px 0 0;}
+.faceid-wrap::after { top:0;left:0;  border-width:2.5px 0 0 2.5px; border-radius:5px 0 0 0;}
+.faceid-inner::before{bottom:0;right:0;border-width:0 2.5px 2.5px 0;border-radius:0 0 5px 0;}
+.faceid-inner::after {bottom:0;left:0; border-width:0 0 2.5px 2.5px;border-radius:0 0 0 5px;}
+.faceid-inner{
+position:absolute;inset:0;
+display:flex;align-items:center;justify-content:center;
+}
+.faceid-avatar{
+width:36px;height:36px;border-radius:50%;
+background:linear-gradient(135deg,rgba(10,132,255,.25),rgba(10,132,255,.08));
+border:1.5px solid rgba(10,132,255,.35);
+display:flex;align-items:center;justify-content:center;
+font-family:‘Space Mono’,monospace;
+font-size:.62rem;font-weight:700;color:var(–blue);
+letter-spacing:1px;
+}
+.bayati-info{}
+.bayati-name{font-size:1.05rem;font-weight:800;letter-spacing:.5px;}
+.bayati-sub{font-size:.7rem;font-weight:500;color:var(–muted);margin-top:3px;letter-spacing:.5px;}
+
+/* ═══════════════════════════════════════
+SCREENS
+═══════════════════════════════════════ */
+.screen{width:min(500px,100%);display:none;}
+.screen.active{display:block;}
+
+/* ─── HOME ─── */
+.sec-label{
+font-size:.65rem;font-weight:700;color:var(–muted);
+letter-spacing:2px;text-transform:uppercase;
+margin:20px 0 10px 4px;
+}
+.lec-card{
+padding:16px 18px; margin-bottom:9px;
+display:flex; align-items:center; gap:14px;
+cursor:pointer; position:relative; overflow:hidden;
+transition:border-color .2s,transform .15s,box-shadow .2s;
+}
+.lec-card::before{
+content:’’;position:absolute;inset:0;
+background:linear-gradient(120deg,rgba(10,132,255,.10),transparent 55%);
+opacity:0;transition:opacity .3s;
+}
+.lec-card:hover{border-color:var(–glass-hover);transform:translateY(-2px);}
+.lec-card:hover::before{opacity:1;}
+.lec-card:active{transform:scale(.98);}
+.lec-num{
+width:44px;height:44px;border-radius:11px;
+background:rgba(10,132,255,.12);
+border:1px solid rgba(10,132,255,.22);
+display:flex;align-items:center;justify-content:center;
+font-family:‘Space Mono’,monospace;font-size:.72rem;
+font-weight:700;color:var(–blue);flex-shrink:0;
+}
+.lec-body{flex:1;}
+.lec-name{font-size:.93rem;font-weight:700;margin-bottom:3px;}
+.lec-count{font-size:.72rem;color:var(–muted);}
+.lec-arrow{font-size:1rem;color:var(–muted);}
+
+/* ─── PROGRESS BAR ─── */
+.progress-wrap{margin-bottom:14px;padding:14px 18px;}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.prog-lec{font-size:.72rem;font-weight:700;color:var(–blue);letter-spacing:.5px;}
+.prog-count{font-family:‘Space Mono’,monospace;font-size:.72rem;color:var(–muted);}
+.prog-bar{height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;}
+[data-theme=“light”] .prog-bar{background:rgba(0,0,0,.08);}
+.prog-fill{height:100%;background:var(–blue);border-radius:4px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+
+/* ─── QUIZ CARD ─── */
+.quiz-card{padding:22px 20px;margin-bottom:10px;}
+.q-text{
+font-size:1.1rem;font-weight:700;
+line-height:1.7;text-align:center;margin-bottom:16px;
+}
+
+/* Translation buttons */
+.trans-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.btn-tr{
+background:rgba(10,132,255,.08);
+border:1px solid rgba(10,132,255,.18);
+color:var(–blue);padding:8px;border-radius:10px;
+font-size:.78rem;font-weight:700;cursor:pointer;
+font-family:‘IBM Plex Sans Arabic’,sans-serif;
+transition:background .2s,border-color .2s;
+}
+.btn-tr:hover{background:rgba(10,132,255,.15);border-color:rgba(10,132,255,.35);}
+.trans-box{
+background:rgba(10,132,255,.07);
+border:1px solid rgba(10,132,255,.15);
+padding:10px 14px;border-radius:12px;
+font-size:.88rem;color:var(–blue);
+display:none;margin-bottom:10px;text-align:center;line-height:1.6;
+}
+
+/* Options */
+.opt{
+padding:14px 16px; border-radius:14px;
+background:rgba(255,255,255,.04);
+border:1px solid var(–glass-border);
+cursor:pointer; margin-bottom:8px;
+display:flex; align-items:center; gap:12px;
+transition:border-color .18s,background .18s,transform .1s;
+position:relative; overflow:hidden;
+}
+[data-theme=“light”] .opt{background:rgba(0,0,0,.025);}
+.opt:hover{border-color:var(–glass-hover);background:rgba(10,132,255,.06);}
+.opt:active{transform:scale(.99);}
+
+/* Soft feedback – NO harsh fills */
+.opt.correct{
+background:rgba(48,209,88,.12) !important;
+border-color:rgba(48,209,88,.50) !important;
+color:var(–text);
+}
+.opt.correct .opt-lbl{background:rgba(48,209,88,.25);color:#30D158;}
+.opt.wrong{
+background:rgba(255,69,58,.10) !important;
+border-color:rgba(255,69,58,.45) !important;
+}
+.opt.wrong .opt-lbl{background:rgba(255,69,58,.22);color:#FF453A;}
+
+.opt-lbl{
+width:28px;height:28px;border-radius:7px;
+background:rgba(255,255,255,.08);
+display:flex;align-items:center;justify-content:center;
+font-weight:700;font-size:.78rem;flex-shrink:0;
+transition:background .2s,color .2s;
+}
+[data-theme=“light”] .opt-lbl{background:rgba(0,0,0,.07);}
+.opt-text{font-size:.9rem;line-height:1.5;}
+
+/* Next button */
+.next-btn{
+width:100%;padding:15px;
+background:var(–blue);color:#fff;
+border:none;border-radius:14px;
+font-family:‘IBM Plex Sans Arabic’,sans-serif;
+font-weight:700;font-size:1rem;
+cursor:pointer;display:none;margin-top:6px;
+transition:opacity .2s,transform .1s;
+}
+.next-btn:hover{opacity:.88;}
+.next-btn:active{transform:scale(.99);}
+
+/* ─── RESULT SCREEN ─── */
+.result-card{padding:32px 24px;text-align:center;}
+.result-icon{font-size:3rem;margin-bottom:12px;}
+.result-title{font-size:1.5rem;font-weight:800;margin-bottom:6px;}
+.result-sub{font-size:.9rem;color:var(–muted);margin-bottom:24px;}
+.result-score{
+font-family:‘Space Mono’,monospace;
+font-size:3rem;font-weight:700;color:var(–blue);
+margin-bottom:6px;
+}
+.result-detail{font-size:.8rem;color:var(–muted);margin-bottom:28px;}
+.result-btns{display:flex;flex-direction:column;gap:10px;}
+.btn-retry{
+padding:14px;border-radius:14px;
+background:rgba(255,69,58,.12);
+border:1px solid rgba(255,69,58,.3);
+color:#FF453A;font-family:‘IBM Plex Sans Arabic’,sans-serif;
+font-weight:700;font-size:.95rem;cursor:pointer;
+transition:background .2s;
+}
+.btn-retry:hover{background:rgba(255,69,58,.2);}
+.btn-home{
+padding:14px;border-radius:14px;
+background:rgba(10,132,255,.12);
+border:1px solid rgba(10,132,255,.3);
+color:var(–blue);font-family:‘IBM Plex Sans Arabic’,sans-serif;
+font-weight:700;font-size:.95rem;cursor:pointer;
+transition:background .2s;
+}
+.btn-home:hover{background:rgba(10,132,255,.2);}
+
+/* ─── TELEGRAM FAB ─── */
+.fab{
+position:fixed;bottom:22px;left:22px;
+width:48px;height:48px;
+background:#24A1DE;border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+box-shadow:0 6px 20px rgba(36,161,222,.45);
+cursor:pointer; text-decoration:none;
+transition:transform .2s,box-shadow .2s;
+}
+.fab:hover{transform:scale(1.08);box-shadow:0 8px 26px rgba(36,161,222,.55);}
+.fab svg{width:24px;height:24px;fill:#fff;}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.quiz-card,.lec-card,.result-card{animation:fadeUp .35s ease both;}
+</style>
+
+</head>
+
+<body data-theme="dark">
+
+<!-- HEADER -->
+
+<div class="header glass">
+  <div class="logo">X<b>-RAY</b> <span style="color:var(--muted);font-size:.7rem;letter-spacing:1px;">PLATFORM</span></div>
+  <div class="toggle-row">
+    <span class="toggle-lbl">MODE</span>
+    <div class="ios-sw" onclick="toggleMode()"></div>
+  </div>
+</div>
+
+<!-- BAYATI FACE-ID ICON -->
+
+<div class="bayati-icon glass">
+  <div class="faceid-wrap">
+    <div class="faceid-inner">
+      <div class="faceid-avatar">DR</div>
+    </div>
+  </div>
+  <div class="bayati-info">
+    <div class="bayati-name">البياتي</div>
+    <div class="bayati-sub">X-RAY · RADIOLOGY PLATFORM</div>
+  </div>
+</div>
+
+<!-- ════════ SCREEN: HOME ════════ -->
+
+<div id="screen-home" class="screen active">
+  <div class="sec-label">المحاضرات</div>
+  <div id="lectures-list"></div>
+</div>
+
+<!-- ════════ SCREEN: QUIZ ════════ -->
+
+<div id="screen-quiz" class="screen">
+
+  <div class="progress-wrap glass">
+    <div class="prog-top">
+      <span class="prog-lec" id="prog-lec-name"></span>
+      <span class="prog-count" id="prog-count"></span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="quiz-card glass">
+    <div class="q-text" id="q-text"></div>
+
+```
+<div class="trans-row">
+  <button class="btn-tr" onclick="showTrans('q-tr')">🌐 ترجمة السؤال</button>
+  <button class="btn-tr" onclick="showTrans('a-tr')">🌐 ترجمة الخيارات</button>
+</div>
+<div id="q-tr" class="trans-box"></div>
+<div id="a-tr" class="trans-box"></div>
+
+<div id="opts-wrap"></div>
+
+<button id="next-btn" class="next-btn" onclick="nextQ()">السؤال التالي ←</button>
+```
+
+  </div>
+
+</div>
+
+<!-- ════════ SCREEN: RESULT ════════ -->
+
+<div id="screen-result" class="screen">
+  <div class="result-card glass">
+    <div class="result-icon" id="res-icon">🎯</div>
+    <div class="result-title" id="res-title">انتهى الاختبار</div>
+    <div class="result-sub" id="res-lec-name"></div>
+    <div class="result-score" id="res-score"></div>
+    <div class="result-detail" id="res-detail"></div>
+    <div class="result-btns">
+      <button class="btn-retry" id="btn-retry" onclick="retryWrong()" style="display:none">
+        🔁 أعد الأسئلة الخاطئة
+      </button>
+      <button class="btn-home" onclick="goHome()">🏠 العودة للمحاضرات</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELEGRAM FAB -->
+
+<a href="https://t.me/XrayB1" class="fab" target="_blank">
+  <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+</a>
+
+<script>
+/* ════════════════════════════════════════════════
+   ██████╗  █████╗ ████████╗ █████╗
+   ██╔══██╗██╔══██╗╚══██╔══╝██╔══██╗
+   ██║  ██║███████║   ██║   ███████║
+   ██║  ██║██╔══██║   ██║   ██╔══██║
+   ██████╔╝██║  ██║   ██║   ██║  ██║
+   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+   ════════════════════════════════════════════════
+   ⚠️  هذا هو المكان الوحيد الذي يُعدَّل فيه
+   ⚠️  الـ ENGINE لا يُمس أبداً
+   ════════════════════════════════════════════════
+
+   كل سؤال له الهيكل التالي:
+   {
+     lecture: "اسم المحاضرة",   ← يجب أن يكون نفس الاسم لكل أسئلة نفس المحاضرة
+     q:       "نص السؤال بالإنجليزي أو العربي",
+     qTr:     "ترجمة السؤال بالعربي",
+     opts:    ["خيار1","خيار2","خيار3","خيار4"],
+     optsTr:  "ترجمة الخيارات: أ-... ب-... ج-... د-...",
+     ans:     0   ← رقم الخيار الصحيح (0=أ، 1=ب، 2=ج، 3=د)
+   }
+   ════════════════════════════════════════════════ */
+
+const QUESTIONS_DATA = [
+  /* ══ أضف الأسئلة هنا ══ */
+  {
+    lecture: "محاضرة تجريبية",
+    q: "Sample Question: What is X-ray?",
+    qTr: "سؤال تجريبي: ما هي الأشعة السينية؟",
+    opts: ["Electromagnetic radiation", "Sound waves", "Infrared light", "Radio waves"],
+    optsTr: "أ- إشعاع كهرومغناطيسي  ب- موجات صوتية  ج- ضوء تحت الحمراء  د- موجات راديوية",
+    ans: 0
+  }
+  /* ══════════════════════ */
+];
+
+/* ════════════════════════════════════════════════
+   ENGINE — لا تعدل هنا
+════════════════════════════════════════════════ */
+let lectures={}, curLec='', curQs=[], curIdx=0, wrongs=[], score=0, retryMode=false;
+
+function boot(){
+  lectures={};
+  QUESTIONS_DATA.forEach(q=>{ if(!lectures[q.lecture]) lectures[q.lecture]=[]; lectures[q.lecture].push(q); });
+  buildHome();
+}
+
+function buildHome(){
+  const list=document.getElementById('lectures-list'); list.innerHTML='';
+  Object.entries(lectures).forEach(([name,qs],i)=>{
+    const card=document.createElement('div');
+    card.className='lec-card glass';
+    card.innerHTML=`
+      <div class="lec-num">L${String(i+1).padStart(2,'0')}</div>
+      <div class="lec-body">
+        <div class="lec-name">${name}</div>
+        <div class="lec-count">${qs.length} سؤال</div>
+      </div>
+      <div class="lec-arrow">←</div>`;
+    card.onclick=()=>startLecture(name);
+    list.appendChild(card);
+  });
+}
+
+function startLecture(name, qs=null){
+  curLec=name; retryMode=!!qs;
+  curQs=qs||[...lectures[name]];
+  curIdx=0; wrongs=[]; score=0;
+  showScreen('quiz'); renderQ();
+}
+
+function renderQ(){
+  const d=curQs[curIdx];
+  const total=curQs.length;
+
+  // progress
+  document.getElementById('prog-lec-name').innerText=curLec;
+  document.getElementById('prog-count').innerText=`${curIdx+1} / ${total}`;
+  document.getElementById('prog-fill').style.width=`${((curIdx+1)/total)*100}%`;
+
+  // question
+  document.getElementById('q-text').innerText=d.q;
+  document.getElementById('q-tr').innerText=d.qTr||'';
+  document.getElementById('a-tr').innerText=d.optsTr||'';
+  document.getElementById('q-tr').style.display='none';
+  document.getElementById('a-tr').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+
+  // options
+  const wrap=document.getElementById('opts-wrap'); wrap.innerHTML='';
+  d.opts.forEach((o,i)=>{
+    const el=document.createElement('div');
+    el.className='opt glass';
+    el.innerHTML=`<div class="opt-lbl">${String.fromCharCode(0x0041+i)}</div><span class="opt-text">${o}</span>`;
+    el.onclick=()=>answer(i,d.ans);
+    wrap.appendChild(el);
+  });
+}
+
+function answer(chosen, correct){
+  const all=document.querySelectorAll('.opt');
+  all.forEach(o=>o.style.pointerEvents='none');
+  if(chosen===correct){ all[chosen].classList.add('correct'); score++; }
+  else{ all[chosen].classList.add('wrong'); all[correct].classList.add('correct'); wrongs.push(curQs[curIdx]); }
+  document.getElementById('next-btn').style.display='block';
+}
+
+function nextQ(){
+  curIdx++;
+  if(curIdx<curQs.length) renderQ();
+  else showResult();
+}
+
+function showResult(){
+  const total=curQs.length;
+  const pct=Math.round((score/total)*100);
+  document.getElementById('res-lec-name').innerText=curLec+(retryMode?' · إعادة الأخطاء':'');
+  document.getElementById('res-score').innerText=`${score}/${total}`;
+  document.getElementById('res-detail').innerText=`${pct}% نسبة النجاح`;
+  document.getElementById('res-icon').innerText=pct>=80?'🏆':pct>=60?'👍':'📚';
+  document.getElementById('res-title').innerText=pct>=80?'ممتاز!':pct>=60?'جيد':' راجع المادة';
+  const rb=document.getElementById('btn-retry');
+  rb.style.display=wrongs.length>0?'block':'none';
+  showScreen('result');
+}
+
+function retryWrong(){ startLecture(curLec+'  (إعادة الأخطاء)', [...wrongs]); }
+function goHome(){ showScreen('home'); }
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+}
+function showTrans(id){ const e=document.getElementById(id); e.style.display=e.style.display==='block'?'none':'block'; }
+function toggleMode(){ document.body.setAttribute('data-theme', document.body.getAttribute('data-theme')==='dark'?'light':'dark'); }
+
+boot();
+</script>
+
+</body>
+</html>
